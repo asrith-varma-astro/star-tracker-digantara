@@ -1,0 +1,14 @@
+# Data
+data/
+plots/
+results/
+
+# Python
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets
+configs/sensors.yaml
