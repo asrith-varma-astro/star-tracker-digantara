@@ -1,10 +1,16 @@
-# star-tracker-digantara
-Star matching and astrometry pipeline for Digantara star tracker assignment.  Maps image centroids (x, y) to celestial coordinates (RA, DEC) and estimates camera orientation.
-This repository contains a modular Python implementation of a star tracker astrometry pipeline that performs star matching and attitude estimation using centroid data extracted from star tracker images and the GAIA DR3 catalog.
 
-The pipeline follows the required assignment steps A1–A5, producing diagnostic plots and matched star tables suitable for spacecraft attitude determination applications.
+# Star Tracker Astrometry Pipeline (GAIA-based)
 
-**Repository Structure**
+Star matching and astrometry pipeline for the Digantara star tracker assignment.  
+Maps image centroids `(x, y)` to celestial coordinates `(RA, DEC)` and estimates camera orientation using the **GAIA DR3** catalog.
+
+The pipeline follows the required assignment steps **A1–A5**, producing diagnostic plots and matched star tables suitable for spacecraft attitude determination applications.
+
+---
+
+##  Repository Structure
+
+```text
 star-tracker-digantara/
 │
 ├── run_pipeline.py          # Main entry point (runs A1–A5)
@@ -16,6 +22,7 @@ star-tracker-digantara/
 │   └── utils.py             # Coordinate utilities
 │
 ├── data/                    # User-provided centroid CSV files (not versioned)
+│ └── README.md              # Instructions for placing input data
 │
 ├── plots/                   # Generated plots (A1–A5)
 ├── results/                 # Generated CSV outputs (A3, A5)
