@@ -1,9 +1,14 @@
+# run_pipeline.py
+%%writefile run_pipeline.py
 import os
 import yaml
 import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
-
+os.makedirs("data", exist_ok=True)
+os.makedirs("results", exist_ok=True)
+os.makedirs("plots", exist_ok=True)
+from src.utils import radec_to_vec,print_rotation_diagnostics
 from src.pipeline import (
     run_A1_catalogs,
     run_A2_catalog_features,
@@ -121,6 +126,10 @@ for name in sensors:
 # A4: Attitude estimation
 # -------------------------------------------------
 attitude = run_A4_attitude(image_data, cat_features, match_results)
+for name in sensors:
+    R = attitude[name]["R"]
+    print_rotation_diagnostics(name, R)
+
 # -------------------------------------------------
 # A4: Residual distribution plots
 # -------------------------------------------------
@@ -190,46 +199,106 @@ df_out.to_csv(csv_path, index=False)
 
 print(f"\nSaved {csv_path}")
 # -------------------------------------------------
-# A5: Per-sensor refined pointing CSV
+# A5: Save matched star data (centroid ↔ catalog)
 # -------------------------------------------------
+
 for name in sensors:
-    row = df_out[df_out.sensor == name]
-    out = f"results/A5_refined_pointing_{name}.csv"
-    row.to_csv(out, index=False)
-    print(f"Saved {out}")
+    df_img = image_data[name]["df"]
+    gaia = cat_features[name]["gaia"]
+
+    match_df = match_results[name]["match_df"]
+    bright_idx = match_results[name]["bright_idx"]
+
+    rows = []
+
+    for _, row in match_df.iterrows():
+        img_i = bright_idx[int(row["img_bright_idx"])]
+        cat_i = int(row["cat_bright_idx"])
+
+        rows.append({
+            "x_centroid": df_img.loc[img_i, "x_centroid"],
+            "y_centroid": df_img.loc[img_i, "y_centroid"],
+            "brightness": df_img.loc[img_i, "brightness"],
+            "ra": gaia.loc[cat_i, "ra"],
+            "dec": gaia.loc[cat_i, "dec"],
+            "magnitude": gaia.loc[cat_i, "phot_g_mean_mag"]
+        })
+
+    df_matched = pd.DataFrame(rows)
+
+    out = f"results/A5_matched_stars_{name}.csv"
+    df_matched.to_csv(out, index=False)
+
+    print(f"A5 matched-star CSV saved → {out}")
+
 
 
 # -------------------------------------------------
 # A5 plot: Refined pointing per sensor
 # -------------------------------------------------
-plt.figure(figsize=(6, 5))
+plt.figure(figsize=(7.5, 5.5))
+
+colors = {
+    "Sensor-1": "tab:blue",
+    "Sensor-2": "tab:orange",
+    "Sensor-3": "tab:green"
+}
 
 for name, s in sensors.items():
     match_df = match_results[name]["match_df"]
     cat_df = cat_features[name]["gaia"].iloc[match_df.cat_bright_idx]
 
     row = df_out[df_out.sensor == name].iloc[0]
+    c = colors.get(name, "gray")
 
+    # --- Matched catalog stars ---
     plt.scatter(
-        cat_df.ra, cat_df.dec,
-        s=40, alpha=0.7, label=f"{name} matched stars"
+        cat_df.ra,
+        cat_df.dec,
+        s=25,
+        alpha=0.6,
+        color=c,
+        label=f"{name} matched stars"
     )
+
+    # --- Metadata pointing ---
     plt.scatter(
-        row.RA_metadata_deg, row.DEC_metadata_deg,
-        marker="x", s=80, label=f"{name} metadata"
+        row.RA_metadata_deg,
+        row.DEC_metadata_deg,
+        marker="x",
+        s=90,
+        linewidths=2,
+        color=c,
+        label=f"{name} metadata"
     )
+
+    # --- Refined pointing ---
     plt.scatter(
-        row.RA_refined_deg, row.DEC_refined_deg,
-        marker="o", s=80, label=f"{name} refined"
+        row.RA_refined_deg,
+        row.DEC_refined_deg,
+        marker="o",
+        s=130,
+        edgecolor="k",
+        color=c,
+        label=f"{name} refined"
     )
 
 plt.xlabel("RA (deg)")
 plt.ylabel("DEC (deg)")
 plt.gca().invert_xaxis()
-plt.legend(fontsize=8)
+
+# ---- Legend OUTSIDE plot ----
+plt.legend(
+    loc="upper left",
+    bbox_to_anchor=(1.02, 1),
+    borderaxespad=0,
+    fontsize=9
+)
+
 plt.title("A5: Metadata vs Refined Pointing")
 plt.tight_layout()
-plt.savefig("plots/A5_refined_pointing.png", dpi=200)
+plt.savefig("plots/A5_refined_pointing.png", dpi=200, bbox_inches="tight")
 plt.close()
 
 print("Saved plots/A5_refined_pointing.png")
+
