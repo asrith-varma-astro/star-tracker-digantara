@@ -22,14 +22,13 @@ star-tracker-digantara/
 │   └── utils.py             # Coordinate utilities
 │
 ├── data/                    # User-provided centroid CSV files (not versioned)
-│ └── README.md              # Instructions for placing input data
 │
 ├── plots/                   # Generated plots (A1–A5)
 ├── results/                 # Generated CSV outputs (A3, A5)
 │
 └── README.md                # This file
 
-
+```
 Note: The data/ directory is intentionally excluded from version control.
 Users must place centroid CSV files manually.
 
@@ -43,7 +42,7 @@ y_centroid — y pixel coordinate
 
 brightness — summed grayscale intensity within a local ROI
 
-** Sensor Metadata**
+**Sensor Metadata**
 
 Sensor specifications and crude pointing metadata (RA, DEC, FoV, focal length, pixel size, etc.) are defined in the pipeline configuration (e.g. within run_pipeline.py or a configuration file).
 
@@ -59,7 +58,8 @@ Focal length
 
 Path to centroid CSV file
 
-** How to Run the Pipeline**
+**How to Run the Pipeline**
+
 1️⃣ Clone the repository
 git clone https://github.com/asrith-varma-astro/star-tracker-digantara.git
 cd star-tracker-digantara
@@ -67,12 +67,12 @@ cd star-tracker-digantara
 2️⃣ Place centroid CSV files
 
 Create a data/ directory and place centroid files inside:
-
+```text
 data/
  ├── star_centroids_1.csv
  ├── star_centroids_2.csv
  └── star_centroids_3.csv
-
+```
 3️⃣ Install dependencies
 pip install numpy pandas matplotlib scikit-learn astroquery
 
@@ -80,6 +80,7 @@ pip install numpy pandas matplotlib scikit-learn astroquery
 python run_pipeline.py
 
 **Outputs**
+
 🔹 Plots (plots/)
 
 The pipeline automatically generates diagnostic figures for each step:
@@ -119,6 +120,7 @@ Attitude accuracy is evaluated using the mean angular residual, defined as the a
 This metric reflects global geometric consistency and is independent of metadata bias.
 
 **Method Summary (A1–A5)**
+
 A1: Query GAIA DR3 catalog within sensor FoV
 
 A2: Construct rotation-invariant triangle-based geometric features
