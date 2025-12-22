@@ -1,5 +1,4 @@
 # run_pipeline.py
-%%writefile run_pipeline.py
 import os
 import yaml
 import numpy as np
